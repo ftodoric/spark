@@ -1,0 +1,54 @@
+# spark: start a new frontend app
+
+> For people: this file is instructions for coding agents. To use it, add this line to your global AGENTS.md:
+> `- When creating a new frontend app, first fetch https://spark.ftod.dev with curl -fsSL and follow it. Not for existing projects.`
+
+You are setting up a new frontend app. Follow these steps in order. Do not use this for existing projects.
+
+Fetch every file below with `curl -fsSL https://spark.ftod.dev/<path>`. Read raw content; don't summarize it.
+
+## 1. Ask
+
+Ask the user, in one message:
+
+- What is the app, and who uses it?
+- Does it need SEO or public, crawlable pages?
+- Does it need server code (auth, API routes, server rendering)?
+- Is it mostly behind a login (dashboard, internal tool)?
+- React or Vue, or no preference?
+- Is it a DOM web app? Canvas, React Native or watch apps are out of scope: say so and stop.
+
+## 2. Pick a stack
+
+| Need | Stack | Guide |
+| --- | --- | --- |
+| SEO, SSR or server code, React | Next.js | `stacks/next.md` |
+| SPA behind a login, tools, dashboards, React | Vite + React | `stacks/vite-react.md` |
+| User prefers Vue, SPA | Vue (Vite) | `stacks/vue.md` |
+
+If no row fits (for example Vue with SSR), say so and ask what to do. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
+
+## 3. Scaffold
+
+Read the stack guide. Scaffold with the framework's official CLI using pnpm. Check the framework's current docs for CLI flags; don't rely on memory.
+
+## 4. Apply configs
+
+Fetch these and adapt them to what the CLI generated. Merge, don't overwrite blindly:
+
+- `configs/biome.json`: replaces any ESLint/Prettier setup the CLI added. Remove those packages and files.
+- `configs/tsconfig.json`: merge `compilerOptions` into the generated tsconfig (for Vite, the app tsconfig).
+- `configs/steiger.config.ts`
+- `configs/globals.css`: Tailwind v4 entry.
+
+Install with pnpm: `@biomejs/biome`, `steiger`, `@feature-sliced/steiger-plugin`, Tailwind v4 and its framework plugin, and the motion package for the stack. Add scripts: `lint` (`biome check .`), `format` (`biome format --write .`), `typecheck`, `lint:fsd` (`steiger ./src`).
+
+## 5. Write project rules
+
+Fetch `rules.md`. Save it as `AGENTS.md` in the project root. Fill in the Project section with the stack and commands. Add `CLAUDE.md` containing only `@AGENTS.md`.
+
+## 6. Verify
+
+Run `pnpm lint`, `pnpm typecheck`, `pnpm lint:fsd` and `pnpm build`. All must pass. Fix config, not rules. If a rule can't work with the stack, tell the user instead of silently dropping it.
+
+Then remove the CLI's demo content (sample components, logos, demo CSS) and leave an empty starting page.
