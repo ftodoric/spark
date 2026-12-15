@@ -32,14 +32,30 @@ If no row fits (for example Vue with SSR), say so and ask what to do. Explain th
 
 Read the stack guide. Scaffold with the framework's official CLI using pnpm. Check the framework's current docs for CLI flags; don't rely on memory.
 
-## 4. Apply configs
+## 4. Set up tooling
 
-Fetch these and adapt them to what the CLI generated. Merge, don't overwrite blindly:
+Below is what we want, not exact config. Apply it on top of what the CLI generated and keep the CLI's other defaults. Look up current option names in each tool's docs.
 
-- `configs/biome.json`: replaces any ESLint/Prettier setup the CLI added. Remove those packages and files.
-- `configs/tsconfig.json`: merge `compilerOptions` into the generated tsconfig (for Vite, the app tsconfig).
-- `configs/steiger.config.ts`
-- `configs/globals.css`: Tailwind v4 entry.
+TypeScript (for Vite, the app tsconfig):
+
+- `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`.
+- `@/*` alias to `./src/*`.
+
+Biome, replacing any ESLint or Prettier the CLI added (remove their packages and files):
+
+- Respects `.gitignore`, ignores unknown file types.
+- Formatter: 2 spaces, line width 100. Organize imports on.
+- Recommended rules, plus these as errors:
+  - no explicit `any`
+  - no barrel files and no `export *`, except in `src/**/index.ts`
+  - no default exports, except config files and what the stack guide lists
+  - kebab-case, ASCII-only file names
+  - naming convention
+  - importing `framer-motion` is blocked, with a message to use the motion package
+
+Steiger: the FSD plugin's recommended preset.
+
+Tailwind v4: global CSS is `@import "tailwindcss";` plus an empty `@theme {}` block. No `tailwind.config` file.
 
 Install with pnpm: `@biomejs/biome`, `steiger`, `@feature-sliced/steiger-plugin`, Tailwind v4 and its framework plugin, and the motion package for the stack. Add scripts: `lint` (`biome check .`), `format` (`biome format --write .`), `typecheck`, `lint:fsd` (`steiger ./src`).
 
