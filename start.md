@@ -1,7 +1,7 @@
 # spark: start a new frontend app
 
 > For people: this file is instructions for coding agents. To use it, add this line to your global AGENTS.md:
-> `- When creating a new frontend app, first fetch https://spark.ftod.dev with curl -fsSL and follow it. Not for existing projects.`
+> `` - When creating a new frontend app (SPA or SSR), first run `curl -fsSL https://spark.ftod.dev` and follow its instructions. Skip for existing apps. ``
 
 You are setting up a new frontend app. Follow these steps in order. Do not use this for existing projects.
 
