@@ -13,18 +13,26 @@ Ask the user, in one message:
 
 - What is the app, and who uses it?
 - Does it need SEO or public, crawlable pages?
-- Does it need server code (auth, API routes, server rendering)?
+- Does it need its own server code (API routes, per-request data, secrets, webhooks)?
 - Is it mostly behind a login (dashboard, internal tool)?
+- How interactive is it: app-like UI and animation, or a few mostly static pages?
 - Is it a DOM web app? Canvas, React Native or watch apps are out of scope: say so and stop.
 
 ## 2. Pick a stack
 
+Take the first row that fits.
+
 | Need | Stack | Guide |
 | --- | --- | --- |
-| SEO, SSR or server code | Next.js | `stacks/next.md` |
-| SPA behind a login, tools, dashboards | React + Vite | `stacks/vite-react.md` |
+| User named a framework | That framework | Its guide in `stacks/`. No guide: say so and stop. |
+| Own server code: API routes, per-request data, secrets, webhooks, ISR | Next.js | `stacks/next.md` |
+| Mostly behind a login, no SEO | React + Vite | `stacks/vite-react.md` |
+| SEO, with rich interactivity or an app area | Next.js | `stacks/next.md` |
+| SEO, mostly content | Astro | `stacks/astro.md` |
+| Rich interactivity, no SEO | React + Vite | `stacks/vite-react.md` |
+| A few pages, little JavaScript | Vanilla TypeScript | `stacks/vanilla.md` |
 
-If no row fits, say so and ask what to do. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
+Auth or a database through Firebase or Supabase is not own server code. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
 
 ## 3. Scaffold
 
@@ -32,7 +40,7 @@ Read the stack guide. Scaffold with the framework's official CLI using pnpm. Che
 
 ## 4. Set up tooling
 
-Below is what we want, not exact config. Apply it on top of what the CLI generated and keep the CLI's other defaults. Look up current option names in each tool's docs.
+Below is what we want, not exact config. Skip what the stack guide says to skip. Apply it on top of what the CLI generated and keep the CLI's other defaults. Look up current option names in each tool's docs.
 
 TypeScript (for Vite, the app tsconfig):
 
@@ -63,6 +71,6 @@ Fetch `rules.md`. Save it as `AGENTS.md` in the project root. Fill in the Projec
 
 ## 6. Verify
 
-Run `pnpm lint`, `pnpm typecheck`, `pnpm lint:fsd` and `pnpm build`. All must pass. Fix config, not rules. If a rule can't work with the stack, tell the user instead of silently dropping it.
+Run `pnpm lint`, `pnpm typecheck`, `pnpm lint:fsd` (unless the stack skips it) and `pnpm build`. All must pass. Fix config, not rules. If a rule can't work with the stack, tell the user instead of silently dropping it.
 
 Then remove the CLI's demo content (sample components, logos, demo CSS) and leave an empty starting page.

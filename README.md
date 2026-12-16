@@ -23,6 +23,7 @@
   <br>
   <a href="https://react.dev"><img alt="React + Vite" src="https://img.shields.io/badge/React%20%2B%20Vite-149ECA?style=flat-square&logo=react&logoColor=white"></a>
   <a href="https://nextjs.org"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
+  <a href="https://astro.build"><img alt="Astro" src="https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white"></a>
 </p>
 
 ## Use
