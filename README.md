@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://biomejs.dev"><img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square&logo=biome&logoColor=white"></a>
   <a href="https://pnpm.io"><img alt="pnpm" src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white"></a>
+  <a href="https://biomejs.dev"><img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square&logo=biome&logoColor=white"></a>
   <a href="https://feature-sliced.design"><img alt="Feature-Sliced Design" src="https://img.shields.io/badge/FSD-architecture-5C9CF5?style=flat-square"></a>
 </p>
 
