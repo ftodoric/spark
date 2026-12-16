@@ -32,12 +32,12 @@
 Add this line to your global `AGENTS.md`:
 
 ```md
-- When creating a new frontend app, first fetch https://spark.ftod.dev with curl -fsSL and follow it. Not for existing projects.
+- When creating a new frontend app (SPA or SSR, e.g. Vite, Next.js, Nuxt), first run `curl -fsSL https://spark.ftod.dev` and follow its instructions. Skip for existing apps.
 ```
 
 ## Files
 
-Static files, served as-is by Vercel (no build step).
+Static files, served as-is (no build step).
 
 | File | What it is |
 | --- | --- |
