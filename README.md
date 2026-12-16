@@ -21,7 +21,7 @@
   <a href="https://biomejs.dev"><img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square&logo=biome&logoColor=white"></a>
   <a href="https://feature-sliced.design"><img alt="Feature-Sliced Design" src="https://img.shields.io/badge/FSD-architecture-5C9CF5?style=flat-square"></a>
   <br>
-  <a href="https://vite.dev"><img alt="Vite + React" src="https://img.shields.io/badge/Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white"></a>
+  <a href="https://react.dev"><img alt="React + Vite" src="https://img.shields.io/badge/React%20%2B%20Vite-149ECA?style=flat-square&logo=react&logoColor=white"></a>
   <a href="https://nextjs.org"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
 </p>
 

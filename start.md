@@ -22,7 +22,7 @@ Ask the user, in one message:
 | Need | Stack | Guide |
 | --- | --- | --- |
 | SEO, SSR or server code | Next.js | `stacks/next.md` |
-| SPA behind a login, tools, dashboards | Vite + React | `stacks/vite-react.md` |
+| SPA behind a login, tools, dashboards | React + Vite | `stacks/vite-react.md` |
 
 If no row fits, say so and ask what to do. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
 
@@ -47,7 +47,7 @@ Biome, replacing any ESLint or Prettier the CLI added (remove their packages and
   - no explicit `any`
   - no barrel files and no `export *`, except in `src/**/index.ts`
   - no default exports, except config files and what the stack guide lists
-  - kebab-case, ASCII-only file names
+  - kebab-case, ASCII-only file names (folders follow the same case; `rules.md` covers them)
   - naming convention
   - importing `framer-motion` is blocked, with a message to use the motion package
 

@@ -5,17 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spark · stack decision tree</title>
 <meta name="description" content="How spark picks a frontend stack for a new web app, and the rules each stack gets.">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="../favicon.ico">
 <link rel="preload" href="../fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: Geist; src: url("../fonts/geist.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
 @font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono.woff2") format("woff2"); font-weight: 400 600; font-display: block; }
-@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
-@font-face { font-family: Unbounded; src: url("../fonts/unbounded.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: block; }
+@font-face { font-family: Unbounded; src: url("../fonts/unbounded.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
 /* Arial scaled to each font's width, so a late swap barely moves text. */
-@font-face { font-family: "Geist Fallback"; src: local("Arial"); size-adjust: 102.8%; }
 @font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"); size-adjust: 102.3%; }
 @font-face { font-family: "Unbounded Fallback"; src: local("Arial"); size-adjust: 133.5%; }
 :root {
@@ -28,6 +25,9 @@
   --red: #e3262b;
   --orange: #ff7a1f;
   --yellow: #ffc233;
+  --react: light-dark(#149eca, #61dafb);
+  --astro: #bc52ee;
+  --ts: #3178c6;
   --next: light-dark(#17110c, #f3ece4);
   --next-on: light-dark(#fcfbf9, #110d0a);
   --yes: light-dark(#16a34a, #4ade80);
@@ -37,12 +37,12 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: linear-gradient(to bottom left, color-mix(in oklab, var(--orange) 14%, var(--bg)), var(--bg) 35%) var(--bg);
   color: var(--ink);
-  font: 16px/1.6 Geist, "Geist Fallback", sans-serif;
+  font: 16px/1.6 "Space Grotesk", "Space Grotesk Fallback", sans-serif;
   overflow-x: clip;
 }
-a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--orange); }
+a { color: inherit; text-decoration-style: dashed; text-underline-offset: 3px; text-decoration-color: var(--orange); }
 code { font: 500 0.88em "Geist Mono", ui-monospace, monospace; }
 h1, h2, h3, h4 { margin: 0; font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
 h1, h2 { font-family: Unbounded, "Unbounded Fallback", sans-serif; }
@@ -52,7 +52,6 @@ h2 { font-weight: 500; letter-spacing: -0.02em; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(5vw, 20px); }
 
 /* hero */
-.top { background: linear-gradient(to bottom left, color-mix(in oklab, var(--orange) 14%, var(--bg)), var(--bg) 70%); }
 .hero { padding: clamp(48px, 9vw, 112px) 0 clamp(36px, 6vw, 64px); }
 .slot { height: 56px; margin-bottom: 28px; }
 .brand {
@@ -69,11 +68,25 @@ h2 { font-weight: 500; letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) { .brand svg { animation: none; } }
 h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
 .grad { background: linear-gradient(100deg, var(--red), var(--orange) 50%, var(--yellow)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lede { font-size: clamp(17px, 2vw, 19px); color: var(--mute); max-width: 56ch; margin: 20px 0 0; }
-.lede strong { color: var(--ink); font-weight: 500; }
+.lede {
+  font: 400 18px/1.5 "Space Grotesk", "Space Grotesk Fallback", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--mute);
+  max-width: 66ch;
+  margin: 28px 0 0;
+}
+
+.hint {
+  max-width: 69ch;
+  margin: 28px 0 0;
+  color: var(--mute);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.hint strong { color: var(--ink); font-weight: 600; }
 
 /* tree */
-.tree { --mid: calc(100% / 4.2); list-style: none; margin: 0; padding: 8px 0 0; position: relative; }
+.tree { --tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1.5 L11 6 L1 10.5 L3.6 6 Z' fill='black' stroke='black' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E"); --mid: calc(100% / 4.2); --spine: color-mix(in oklab, var(--no) 65%, var(--line)); --yes-line: color-mix(in oklab, var(--yes) 65%, var(--line)); list-style: none; margin: 0; padding: 8px 0 0; position: relative; }
 .tree::before {
   content: "";
   position: absolute;
@@ -81,8 +94,23 @@ h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
   width: 2px;
   margin-left: -1px;
   border-radius: 2px;
-  background: linear-gradient(var(--red), var(--orange) 55%, var(--yellow));
-  opacity: 0.6;
+  background: linear-gradient(var(--line), var(--spine));
+}
+.tree::after {
+  content: "";
+  position: absolute;
+  left: var(--mid); top: -12px; height: 37px;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(var(--line), var(--next));
+}
+.step:first-child::before {
+  content: "";
+  position: absolute; left: var(--mid); top: 22px;
+  width: 8px; height: 8px;
+  background: var(--next);
+  -webkit-mask: var(--tip) center / contain no-repeat; mask: var(--tip) center / contain no-repeat;
+  transform: translate(-50%, -100%) rotate(90deg);
 }
 .step {
   --c: var(--mute);
@@ -95,16 +123,14 @@ h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
 }
 .ask {
   position: relative;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--mute) 8%, var(--bg));
+  border: 1px dashed color-mix(in oklab, var(--mute) 60%, transparent);
   border-radius: 20px;
   padding: 20px 24px;
-  box-shadow: 0 18px 40px -28px color-mix(in oklab, var(--ink) 40%, transparent);
-  transition: border-color 0.25s;
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--ink) 18%, transparent);
 }
 .ask h3 { font-size: clamp(18px, 2.2vw, 21px); }
 .ask p { margin: 6px 0 0; color: var(--mute); font-size: 15px; line-height: 1.5; }
-.step:hover .ask { border-color: color-mix(in oklab, var(--c) 60%, var(--line)); }
 .link { display: flex; align-items: center; }
 .link > i {
   flex: 1;
@@ -112,13 +138,18 @@ h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
   height: 2px;
   margin-right: 10px;
   position: relative;
-  background: linear-gradient(90deg, var(--line), var(--c));
+  --arrow: var(--yes-line);
+  background: linear-gradient(90deg, var(--line), var(--arrow));
 }
 .link > i::after {
   content: "";
-  position: absolute; right: -2px; top: -4px;
-  border: 5px solid transparent; border-left: 8px solid var(--c); border-right: 0;
+  position: absolute; right: -6px; top: 50%;
+  width: 8px; height: 8px;
+  background: var(--arrow);
+  -webkit-mask: var(--tip) center / contain no-repeat; mask: var(--tip) center / contain no-repeat;
+  transform: translateY(-50%);
 }
+.link > i:has(.mark.n) { --arrow: var(--spine); }
 .mark {
   width: 22px; height: 22px;
   display: grid; place-items: center;
@@ -133,7 +164,7 @@ h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
   color: var(--no);
   --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E");
 }
-.link > i .mark { position: absolute; left: 45%; top: 50%; transform: translate(-50%, -50%); }
+.link > i .mark { position: absolute; left: calc(50% + 3px); top: 50%; transform: translate(-50%, -50%); }
 .step > .mark { position: absolute; left: calc(100% / 4.2); bottom: 0; z-index: 1; transform: translate(-50%, 50%); }
 .dest {
   flex: 0 1 220px;
@@ -147,41 +178,39 @@ h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
   font-weight: 600;
   font-size: 17px;
   line-height: 1.25;
-  transition: transform 0.25s, box-shadow 0.25s;
 }
 .logo { flex: none; width: 22px; height: 22px; fill: currentColor; }
 .logo + .logo { margin-left: -6px; }
 .l-next { color: var(--ink); }
 .l-vite { color: #646cff; }
-.l-react { color: light-dark(#149eca, #61dafb); }
+.l-react { color: var(--react); }
 .l-astro { color: light-dark(#17110c, #fff); }
-.l-ts { color: #3178c6; }
+.l-ts { color: var(--ts); }
 .dest small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
-.step:hover .dest, .sub .link:hover .dest { transform: translateY(-2px); box-shadow: 0 16px 32px -18px var(--c); }
 .dest.s-guide { background: transparent; border-style: dashed; border-color: color-mix(in oklab, var(--mute) 60%, transparent); }
 .s-guide { --c: var(--mute); }
 .s-next { --c: var(--next); }
-.s-vite { --c: var(--orange); }
-.s-astro { --c: var(--red); }
-.s-vanilla { --c: var(--yellow); }
+.s-vite { --c: var(--react); }
+.s-astro { --c: var(--astro); }
+.s-vanilla { --c: var(--ts); }
 .sub {
   flex: 0 1 320px;
   display: grid;
   gap: 12px;
   padding: 18px 20px;
-  border: 1px solid var(--line);
+  border: 1px dashed color-mix(in oklab, var(--mute) 60%, transparent);
   border-radius: 20px;
   background: color-mix(in oklab, var(--panel) 80%, transparent);
 }
 .sub h4 { font-size: 16px; margin-bottom: 2px; }
 .sub .link > i { min-width: 64px; }
 .sub .dest { flex-basis: 180px; }
+.dest a, .chip, .chip a { text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); }
 .chip { padding: 12px 18px; border-radius: 14px; font-weight: 600; line-height: 1.25; }
 .c-next { background: var(--next); color: var(--next-on); }
-.c-vite { background: var(--orange); color: #1b0e04; }
-.c-astro { background: var(--red); color: #fff; }
-.c-vanilla { background: var(--yellow); color: #1b1304; }
-@media (prefers-reduced-motion: reduce) { .ask, .dest { transition: none; } }
+.c-vite { background: var(--react); color: #06222b; }
+.c-astro { background: var(--astro); color: #fff; }
+.c-vanilla { background: var(--ts); color: #fff; }
 
 .notes {
   display: grid;
@@ -197,7 +226,7 @@ h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
 .notes strong { color: var(--ink); font-weight: 500; display: block; margin-bottom: 2px; }
 
 /* rules */
-.rules { background: var(--panel); margin-top: clamp(56px, 9vw, 104px); padding: clamp(48px, 8vw, 96px) 0; }
+.rules { margin-top: clamp(56px, 9vw, 104px); padding: clamp(48px, 8vw, 96px) 0; }
 h2 { font-size: clamp(28px, 4vw, 40px); max-width: 22ch; }
 .rules .lede { margin-bottom: 40px; }
 .base {
@@ -233,6 +262,7 @@ li::marker { color: var(--mute); }
 
 @media (max-width: 720px) {
   .step { grid-template-columns: minmax(0, 1fr); }
+  .tree { --mid: 50%; }
   .tree::before { display: none; }
   .step > .mark { left: 50%; }
   .link > i { min-width: 40px; flex: 0 0 40px; }
@@ -244,7 +274,6 @@ li::marker { color: var(--mute); }
 </head>
 <body>
 
-<div class="top">
 <section class="hero">
   <div class="wrap">
     <div class="slot"></div>
@@ -261,7 +290,7 @@ li::marker { color: var(--mute); }
       </svg>
     </a>
     <h1>How <span class="grad">Spark</span> picks a stack</h1>
-    <p class="lede">The agent asks a few questions about the app, then walks this tree from top to bottom. <strong>The first yes picks the stack.</strong> The last step catches everything else, so every browser app gets a pick.</p>
+    <p class="hint"><strong>Each stack is among the most popular for its kind of app.</strong> The agent was trained on far more code that uses them, so it builds better apps with them.</p>
   </div>
 </section>
 
@@ -281,7 +310,7 @@ li::marker { color: var(--mute); }
         <h3>Does it need its own server code?</h3>
         <p>API routes, per-request data, secrets, webhooks, or many pages that change often (ISR).</p>
       </div>
-      <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-next"><svg class="logo l-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></svg><span>Next.js</span></div></div>
+      <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-next"><svg class="logo l-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></svg><span><a href="https://nextjs.org" target="_blank" rel="noopener">Next.js</a></span></div></div>
     </li>
     <li class="step s-vite">
       <span class="mark n" role="img" aria-label="no"></span>
@@ -289,7 +318,7 @@ li::marker { color: var(--mute); }
         <h3>Is it mostly behind a login?</h3>
         <p>Dashboards and internal tools, with no public pages that need SEO.</p>
       </div>
-      <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-vite"><svg class="logo l-vite" viewBox="0 0 24 24" aria-hidden="true"><path d="m8.286 10.578.512-8.657a.306.306 0 0 1 .247-.282L17.377.006a.306.306 0 0 1 .353.385l-1.558 5.403a.306.306 0 0 0 .352.385l2.388-.46a.306.306 0 0 1 .332.438l-6.79 13.55-.123.19a.294.294 0 0 1-.252.14c-.177 0-.35-.152-.305-.369l1.095-5.301a.306.306 0 0 0-.388-.355l-1.433.435a.306.306 0 0 1-.389-.354l.69-3.375a.306.306 0 0 0-.37-.36l-2.32.536a.306.306 0 0 1-.374-.316zm14.976-7.926L17.284 3.74l-.544 1.887 2.077-.4a.8.8 0 0 1 .84.369.8.8 0 0 1 .034.783L12.9 19.93l-.013.025-.015.023-.122.19a.801.801 0 0 1-.672.37.826.826 0 0 1-.634-.302.8.8 0 0 1-.16-.67l1.029-4.981-1.12.34a.81.81 0 0 1-.86-.262.802.802 0 0 1-.165-.67l.63-3.08-2.027.468a.808.808 0 0 1-.768-.233.81.81 0 0 1-.217-.6l.389-6.57-7.44-1.33a.612.612 0 0 0-.64.906L11.58 23.691a.612.612 0 0 0 1.066-.004l11.26-20.135a.612.612 0 0 0-.644-.9z"/></svg><svg class="logo l-react" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg><span>Vite + React</span></div></div>
+      <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-vite"><svg class="logo l-react" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg><svg class="logo l-vite" viewBox="0 0 24 24" aria-hidden="true"><path d="m8.286 10.578.512-8.657a.306.306 0 0 1 .247-.282L17.377.006a.306.306 0 0 1 .353.385l-1.558 5.403a.306.306 0 0 0 .352.385l2.388-.46a.306.306 0 0 1 .332.438l-6.79 13.55-.123.19a.294.294 0 0 1-.252.14c-.177 0-.35-.152-.305-.369l1.095-5.301a.306.306 0 0 0-.388-.355l-1.433.435a.306.306 0 0 1-.389-.354l.69-3.375a.306.306 0 0 0-.37-.36l-2.32.536a.306.306 0 0 1-.374-.316zm14.976-7.926L17.284 3.74l-.544 1.887 2.077-.4a.8.8 0 0 1 .84.369.8.8 0 0 1 .034.783L12.9 19.93l-.013.025-.015.023-.122.19a.801.801 0 0 1-.672.37.826.826 0 0 1-.634-.302.8.8 0 0 1-.16-.67l1.029-4.981-1.12.34a.81.81 0 0 1-.86-.262.802.802 0 0 1-.165-.67l.63-3.08-2.027.468a.808.808 0 0 1-.768-.233.81.81 0 0 1-.217-.6l.389-6.57-7.44-1.33a.612.612 0 0 0-.64.906L11.58 23.691a.612.612 0 0 0 1.066-.004l11.26-20.135a.612.612 0 0 0-.644-.9z"/></svg><span><a href="https://react.dev" target="_blank" rel="noopener">React</a> + <a href="https://vite.dev" target="_blank" rel="noopener">Vite</a></span></div></div>
     </li>
     <li class="step s-astro">
       <span class="mark n" role="img" aria-label="no"></span>
@@ -300,8 +329,8 @@ li::marker { color: var(--mute); }
       <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i>
         <div class="sub">
           <h4>Rich interactivity, or an app area?</h4>
-          <div class="link s-next"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-next"><svg class="logo l-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></svg><span>Next.js<small>static export</small></span></div></div>
-          <div class="link s-astro"><i><b class="mark n" role="img" aria-label="no"></b></i><div class="dest s-astro"><svg class="logo l-astro" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg><span>Astro</span></div></div>
+          <div class="link s-next"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-next"><svg class="logo l-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></svg><span><a href="https://nextjs.org" target="_blank" rel="noopener">Next.js</a><small><a href="https://nextjs.org/docs/app/guides/static-exports" target="_blank" rel="noopener">static export</a></small></span></div></div>
+          <div class="link s-astro"><i><b class="mark n" role="img" aria-label="no"></b></i><div class="dest s-astro"><svg class="logo l-astro" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg><span><a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span></div></div>
         </div>
       </div>
     </li>
@@ -311,24 +340,23 @@ li::marker { color: var(--mute); }
         <h3>Is it richly interactive?</h3>
         <p>Animation and app-like UI, with no need for SEO.</p>
       </div>
-      <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-vite"><svg class="logo l-vite" viewBox="0 0 24 24" aria-hidden="true"><path d="m8.286 10.578.512-8.657a.306.306 0 0 1 .247-.282L17.377.006a.306.306 0 0 1 .353.385l-1.558 5.403a.306.306 0 0 0 .352.385l2.388-.46a.306.306 0 0 1 .332.438l-6.79 13.55-.123.19a.294.294 0 0 1-.252.14c-.177 0-.35-.152-.305-.369l1.095-5.301a.306.306 0 0 0-.388-.355l-1.433.435a.306.306 0 0 1-.389-.354l.69-3.375a.306.306 0 0 0-.37-.36l-2.32.536a.306.306 0 0 1-.374-.316zm14.976-7.926L17.284 3.74l-.544 1.887 2.077-.4a.8.8 0 0 1 .84.369.8.8 0 0 1 .034.783L12.9 19.93l-.013.025-.015.023-.122.19a.801.801 0 0 1-.672.37.826.826 0 0 1-.634-.302.8.8 0 0 1-.16-.67l1.029-4.981-1.12.34a.81.81 0 0 1-.86-.262.802.802 0 0 1-.165-.67l.63-3.08-2.027.468a.808.808 0 0 1-.768-.233.81.81 0 0 1-.217-.6l.389-6.57-7.44-1.33a.612.612 0 0 0-.64.906L11.58 23.691a.612.612 0 0 0 1.066-.004l11.26-20.135a.612.612 0 0 0-.644-.9z"/></svg><svg class="logo l-react" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg><span>Vite + React</span></div></div>
+      <div class="link"><i><b class="mark" role="img" aria-label="yes"></b></i><div class="dest s-vite"><svg class="logo l-react" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg><svg class="logo l-vite" viewBox="0 0 24 24" aria-hidden="true"><path d="m8.286 10.578.512-8.657a.306.306 0 0 1 .247-.282L17.377.006a.306.306 0 0 1 .353.385l-1.558 5.403a.306.306 0 0 0 .352.385l2.388-.46a.306.306 0 0 1 .332.438l-6.79 13.55-.123.19a.294.294 0 0 1-.252.14c-.177 0-.35-.152-.305-.369l1.095-5.301a.306.306 0 0 0-.388-.355l-1.433.435a.306.306 0 0 1-.389-.354l.69-3.375a.306.306 0 0 0-.37-.36l-2.32.536a.306.306 0 0 1-.374-.316zm14.976-7.926L17.284 3.74l-.544 1.887 2.077-.4a.8.8 0 0 1 .84.369.8.8 0 0 1 .034.783L12.9 19.93l-.013.025-.015.023-.122.19a.801.801 0 0 1-.672.37.826.826 0 0 1-.634-.302.8.8 0 0 1-.16-.67l1.029-4.981-1.12.34a.81.81 0 0 1-.86-.262.802.802 0 0 1-.165-.67l.63-3.08-2.027.468a.808.808 0 0 1-.768-.233.81.81 0 0 1-.217-.6l.389-6.57-7.44-1.33a.612.612 0 0 0-.64.906L11.58 23.691a.612.612 0 0 0 1.066-.004l11.26-20.135a.612.612 0 0 0-.644-.9z"/></svg><span><a href="https://react.dev" target="_blank" rel="noopener">React</a> + <a href="https://vite.dev" target="_blank" rel="noopener">Vite</a></span></div></div>
     </li>
     <li class="step last s-vanilla">
       <div class="ask">
         <h3>Otherwise</h3>
         <p>A few pages with little JavaScript.</p>
       </div>
-      <div class="link"><i></i><div class="dest s-vanilla"><svg class="logo l-ts" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></svg><span>vanilla<small>Vite vanilla-ts</small></span></div></div>
+      <div class="link"><i></i><div class="dest s-vanilla"><svg class="logo l-ts" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></svg><span>vanilla<small><a href="https://vite.dev/guide/" target="_blank" rel="noopener">Vite vanilla-ts</a></small></span></div></div>
     </li>
   </ol>
 
   <div class="notes">
-    <p><strong>Backend as a service is still frontend</strong>Auth or a database through Firebase or Supabase doesn't count as own server code. Their security rules become the backend.</p>
+    <p><strong>Backend as a service is still frontend</strong>Auth or a database through <a href="https://firebase.google.com" target="_blank" rel="noopener">Firebase</a> or <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a> doesn't count as own server code. Their security rules become the backend.</p>
     <p><strong>SSG is not a question</strong>Astro, Next.js static export and vanilla all build static pages. Full Next.js mixes SSG, SSR and ISR per page.</p>
     <p><strong>Out of scope</strong>Native mobile, desktop, canvas apps and browser extensions. The agent says so, suggests a PWA if it fits, and stops.</p>
   </div>
 </main>
-</div>
 
 <section class="rules">
   <div class="wrap">
@@ -337,7 +365,7 @@ li::marker { color: var(--mute); }
 
     <div class="base">
       <div>
-        <h3>TypeScript</h3>
+        <h3><a href="https://www.typescriptlang.org" target="_blank" rel="noopener">TypeScript</a></h3>
         <ul>
           <li><code>strict</code>, <code>noUncheckedIndexedAccess</code></li>
           <li><code>noImplicitOverride</code>, <code>noFallthroughCasesInSwitch</code></li>
@@ -345,9 +373,9 @@ li::marker { color: var(--mute); }
         </ul>
       </div>
       <div>
-        <h3>Biome</h3>
+        <h3><a href="https://biomejs.dev" target="_blank" rel="noopener">Biome</a></h3>
         <ul>
-          <li>Replaces ESLint and Prettier</li>
+          <li>Replaces <a href="https://eslint.org" target="_blank" rel="noopener">ESLint</a> and <a href="https://prettier.io" target="_blank" rel="noopener">Prettier</a></li>
           <li>2 spaces, line width 100, sorted imports</li>
           <li>No <code>any</code>, no barrels outside <code>index.ts</code></li>
           <li>No default exports, <code>framer-motion</code> blocked</li>
@@ -356,34 +384,36 @@ li::marker { color: var(--mute); }
       <div>
         <h3>Naming</h3>
         <ul>
-          <li>Kebab-case, ASCII-only file names</li>
+          <li>Kebab-case, ASCII-only file and folder names</li>
           <li>A file is named after its main export</li>
           <li>Booleans start with <code>is</code>, <code>has</code> or <code>should</code></li>
           <li>SCREAMING_SNAKE_CASE only for fixed primitives</li>
+          <li>Comments explain why, never what</li>
         </ul>
       </div>
       <div>
-        <h3>Feature-Sliced Design</h3>
+        <h3><a href="https://feature-sliced.design" target="_blank" rel="noopener">Feature-Sliced Design</a></h3>
         <ul>
           <li><code>widgets</code>, <code>features</code>, <code>entities</code>, <code>shared</code></li>
           <li>Slices expose their API through <code>index.ts</code></li>
           <li>Route files stay thin, code lives where it's used</li>
-          <li>Checked by Steiger</li>
+          <li>Checked by <a href="https://github.com/feature-sliced/steiger" target="_blank" rel="noopener">Steiger</a></li>
         </ul>
       </div>
       <div>
         <h3>Styling and motion</h3>
         <ul>
-          <li>Tailwind v4, CSS-first, tokens in <code>@theme</code></li>
+          <li><a href="https://tailwindcss.com" target="_blank" rel="noopener">Tailwind v4</a>, CSS-first, tokens in <code>@theme</code></li>
           <li>No <code>tailwind.config</code> file</li>
-          <li>CSS for hovers and fades, motion for the rest</li>
+          <li>CSS for hovers and fades, <a href="https://motion.dev" target="_blank" rel="noopener">motion</a> for the rest</li>
         </ul>
       </div>
       <div>
         <h3>Project</h3>
         <ul>
-          <li>pnpm, official framework CLI</li>
-          <li><code>AGENTS.md</code> from <code>rules.md</code>, <code>CLAUDE.md</code> imports it</li>
+          <li><a href="https://pnpm.io" target="_blank" rel="noopener">pnpm</a>, official framework CLI</li>
+          <li><code>AGENTS.md</code> from <code>rules.md</code>, minimal and concise, only what code and tooling don't show</li>
+          <li><code>CLAUDE.md</code> holds only <code>@AGENTS.md</code></li>
           <li>Lint, typecheck, Steiger and build must pass</li>
         </ul>
       </div>
@@ -392,7 +422,7 @@ li::marker { color: var(--mute); }
     <h2 class="stacks-head">Per stack</h2>
     <div class="stacks">
       <article class="stack">
-        <header><span class="chip c-next">Next.js</span><code>stacks/next.md</code></header>
+        <header><a class="chip c-next" href="https://nextjs.org" target="_blank" rel="noopener">Next.js</a><code>stacks/next.md</code></header>
         <dl>
           <dt>Scaffold</dt><dd><code>create-next-app</code>, App Router, no <code>src/</code> directory</dd>
           <dt>Layout</dt><dd>Routes in <code>app/</code>, FSD layers in <code>src/</code></dd>
@@ -403,10 +433,10 @@ li::marker { color: var(--mute); }
         </dl>
       </article>
       <article class="stack">
-        <header><span class="chip c-vite">Vite + React</span><code>stacks/vite-react.md</code></header>
+        <header><span class="chip c-vite"><a href="https://react.dev" target="_blank" rel="noopener">React</a> + <a href="https://vite.dev" target="_blank" rel="noopener">Vite</a></span><code>stacks/vite-react.md</code></header>
         <dl>
           <dt>Scaffold</dt><dd><code>create vite</code> with the <code>react-ts</code> template</dd>
-          <dt>Routing</dt><dd>TanStack Router, file-based, routes in <code>src/app/routes</code></dd>
+          <dt>Routing</dt><dd><a href="https://tanstack.com/router" target="_blank" rel="noopener">TanStack Router</a>, file-based, routes in <code>src/app/routes</code></dd>
           <dt>Layout</dt><dd>Entry and providers in <code>src/app/</code>, FSD layers beside it</dd>
           <dt>Biome</dt><dd>Ignores <code>routeTree.gen.ts</code>, default exports in <code>*.config.ts</code></dd>
           <dt>Styling</dt><dd><code>@tailwindcss/vite</code>, alias in <code>vite.config.ts</code> too</dd>
@@ -414,7 +444,7 @@ li::marker { color: var(--mute); }
         </dl>
       </article>
       <article class="stack">
-        <header><span class="chip c-astro">Astro</span><code>stacks/astro.md</code><span class="tag">planned</span></header>
+        <header><a class="chip c-astro" href="https://astro.build" target="_blank" rel="noopener">Astro</a><code>stacks/astro.md</code><span class="tag">planned</span></header>
         <dl>
           <dt>Scaffold</dt><dd><code>create astro</code></dd>
           <dt>Layout</dt><dd>Routes in <code>src/pages</code>, FSD layers beside it</dd>
@@ -462,6 +492,30 @@ li::marker { color: var(--mute); }
   addEventListener("resize", queue);
   place();
   requestAnimationFrame(() => brand.classList.add("ready"));
+}
+</script>
+<script>
+{
+  // Rows are taller than their question box when the answer side is tall, so the row edge is not the middle of the line between boxes.
+  const tree = document.querySelector(".tree");
+  const wide = matchMedia("(min-width: 721px)");
+  const center = () => {
+    for (const step of tree.querySelectorAll(".step")) {
+      const mark = step.querySelector(":scope > .mark");
+      const next = step.nextElementSibling?.querySelector(".ask");
+      if (!mark || !next) continue;
+      if (!wide.matches) {
+        mark.style.removeProperty("bottom");
+        continue;
+      }
+      const s = step.getBoundingClientRect();
+      const a = step.querySelector(".ask").getBoundingClientRect();
+      const mid = (a.bottom + next.getBoundingClientRect().top) / 2;
+      mark.style.bottom = `${s.bottom - mid}px`;
+    }
+  };
+  new ResizeObserver(center).observe(tree);
+  wide.addEventListener("change", center);
 }
 </script>
 </body>

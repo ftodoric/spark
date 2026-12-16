@@ -1,4 +1,4 @@
-# Vite + React
+# React + Vite
 
 ## Scaffold
 
