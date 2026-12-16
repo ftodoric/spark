@@ -1,4 +1,4 @@
-# Vue (Vite)
+# Vite + Vue
 
 ## Scaffold
 

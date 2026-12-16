@@ -24,9 +24,10 @@ Ask the user, in one message:
 | --- | --- | --- |
 | SEO, SSR or server code, React | Next.js | `stacks/next.md` |
 | SPA behind a login, tools, dashboards, React | Vite + React | `stacks/vite-react.md` |
-| User prefers Vue, SPA | Vue (Vite) | `stacks/vue.md` |
+| SPA, tools, dashboards, Vue | Vite + Vue | `stacks/vue.md` |
+| SEO, SSR or server code, Vue | Nuxt | `stacks/nuxt.md` |
 
-If no row fits (for example Vue with SSR), say so and ask what to do. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
+If no row fits, say so and ask what to do. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
 
 ## 3. Scaffold
 
