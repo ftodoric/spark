@@ -42,4 +42,3 @@ Add this line to your global `AGENTS.md`:
 | `start.md` | Entry point, served at `https://spark.ftod.dev/`. Agents fetch it with `curl -fsSL` and follow it. |
 | `rules.md` | Copied into each new project as `AGENTS.md`. |
 | `stacks/` | Per-framework setup notes. |
-| `vercel.json` | Serves `start.md` at `/` and text files as `text/plain`, so browsers show them instead of downloading. |
