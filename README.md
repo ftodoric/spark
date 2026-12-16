@@ -10,18 +10,18 @@
 
 <p align="center">
   <a href="https://spark.ftod.dev"><img alt="site" src="https://img.shields.io/badge/spark.ftod.dev-live-F5A623?style=flat-square&logo=vercel&logoColor=white"></a>
-  <img alt="for coding agents" src="https://img.shields.io/badge/for-coding%20agents-8A63D2?style=flat-square&logo=anthropic&logoColor=white">
+  <a href="https://agents.md"><img alt="for coding agents" src="https://img.shields.io/badge/for-coding%20agents-8A63D2?style=flat-square&logo=anthropic&logoColor=white"></a>
 </p>
 
 <p align="center">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white">
-  <img alt="Vite + React" src="https://img.shields.io/badge/Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white">
-  <img alt="Vue" src="https://img.shields.io/badge/Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
-  <img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square&logo=biome&logoColor=white">
-  <img alt="pnpm" src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white">
-  <img alt="Feature-Sliced Design" src="https://img.shields.io/badge/FSD-steiger-5C9CF5?style=flat-square">
+  <a href="https://nextjs.org"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
+  <a href="https://vite.dev/guide/"><img alt="Vite + React" src="https://img.shields.io/badge/Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white"></a>
+  <a href="https://vuejs.org"><img alt="Vue" src="https://img.shields.io/badge/Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white"></a>
+  <a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"></a>
+  <a href="https://tailwindcss.com"><img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"></a>
+  <a href="https://biomejs.dev"><img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square&logo=biome&logoColor=white"></a>
+  <a href="https://pnpm.io"><img alt="pnpm" src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white"></a>
+  <a href="https://feature-sliced.design"><img alt="Feature-Sliced Design" src="https://img.shields.io/badge/FSD-steiger-5C9CF5?style=flat-square"></a>
 </p>
 
 ## Use
