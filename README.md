@@ -32,7 +32,7 @@
 Add this line to your global `AGENTS.md`:
 
 ```md
-- When creating a new frontend app (SPA or SSR, e.g. Vite, Next.js, Nuxt), first run `curl -fsSL https://spark.ftod.dev` and follow its instructions. Skip for existing apps.
+- When creating a new frontend app (SPA or SSR), first run `curl -fsSL https://spark.ftod.dev` and follow its instructions. Skip for existing apps.
 ```
 
 ## Files
