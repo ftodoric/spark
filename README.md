@@ -16,15 +16,11 @@
 <p align="center">
   <a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"></a>
   <a href="https://tailwindcss.com"><img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white"></a>
-</p>
-
-<p align="center">
+  <br>
   <a href="https://pnpm.io"><img alt="pnpm" src="https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white"></a>
   <a href="https://biomejs.dev"><img alt="Biome" src="https://img.shields.io/badge/Biome-60A5FA?style=flat-square&logo=biome&logoColor=white"></a>
   <a href="https://feature-sliced.design"><img alt="Feature-Sliced Design" src="https://img.shields.io/badge/FSD-architecture-5C9CF5?style=flat-square"></a>
-</p>
-
-<p align="center">
+  <br>
   <a href="https://vite.dev"><img alt="Vite + React" src="https://img.shields.io/badge/Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white"></a>
   <a href="https://nextjs.org"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
   <a href="https://vuejs.org"><img alt="Vite + Vue" src="https://img.shields.io/badge/Vite%20%2B%20Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white"></a>
