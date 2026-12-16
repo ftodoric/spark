@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://vite.dev"><img alt="Vite + React" src="https://img.shields.io/badge/Vite%20%2B%20React-646CFF?style=flat-square&logo=vite&logoColor=white"></a>
   <a href="https://nextjs.org"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white"></a>
-  <a href="https://vuejs.org"><img alt="Vue" src="https://img.shields.io/badge/Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white"></a>
+  <a href="https://vuejs.org"><img alt="Vite + Vue" src="https://img.shields.io/badge/Vite%20%2B%20Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white"></a>
 </p>
 
 ## Use
