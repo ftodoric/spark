@@ -1,5 +1,8 @@
 {
-  "rewrites": [{ "source": "/", "destination": "/start.md" }],
+  "rewrites": [
+    { "source": "/", "destination": "/start.md" },
+    { "source": "/tree", "destination": "/tree/index.html" }
+  ],
   "headers": [
     {
       "source": "/",

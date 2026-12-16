@@ -6,10 +6,18 @@
 <title>Spark · stack decision tree</title>
 <meta name="description" content="How spark picks a frontend stack for a new web app, and the rules each stack gets.">
 <link rel="icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: Geist; src: url("../fonts/geist.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono.woff2") format("woff2"); font-weight: 400 600; font-display: block; }
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
+@font-face { font-family: Unbounded; src: url("../fonts/unbounded.woff2") format("woff2"); font-weight: 500 700; font-display: block; }
+/* Arial scaled to each font's width, so a late swap barely moves text. */
+@font-face { font-family: "Geist Fallback"; src: local("Arial"); size-adjust: 102.8%; }
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"); size-adjust: 102.3%; }
+@font-face { font-family: "Unbounded Fallback"; src: local("Arial"); size-adjust: 133.5%; }
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fcfbf9, #110d0a);
@@ -31,32 +39,32 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.6 Geist, system-ui, sans-serif;
+  font: 16px/1.6 Geist, "Geist Fallback", sans-serif;
   overflow-x: clip;
 }
 a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--orange); }
 code { font: 500 0.88em "Geist Mono", ui-monospace, monospace; }
-h1, h2, h3, h4 { margin: 0; font-family: "Space Grotesk", Geist, sans-serif; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
-h1, h2 { font-family: Unbounded, "Space Grotesk", sans-serif; }
+h1, h2, h3, h4 { margin: 0; font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
+h1, h2 { font-family: Unbounded, "Unbounded Fallback", sans-serif; }
 h1 { font-weight: 700; letter-spacing: -0.03em; }
 h2 { font-weight: 500; letter-spacing: -0.02em; }
-.dest { font-family: "Space Grotesk", Geist, sans-serif; }
+.dest { font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(5vw, 20px); }
 
 /* hero */
 .top { background: linear-gradient(to bottom left, color-mix(in oklab, var(--orange) 14%, var(--bg)), var(--bg) 70%); }
 .hero { padding: clamp(48px, 9vw, 112px) 0 clamp(36px, 6vw, 64px); }
-.slot { height: 40px; margin-bottom: 28px; }
+.slot { height: 56px; margin-bottom: 28px; }
 .brand {
   position: fixed; left: 0; top: 0; z-index: 10;
   display: grid; place-items: center;
-  width: 40px; height: 40px;
+  width: 56px; height: 56px;
   transform: translate(var(--x, -200px), var(--y, -200px));
 }
 .brand.flow { position: absolute; }
 .brand.ready { transition: transform 0.25s cubic-bezier(0.3, 0, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .brand.ready { transition: none; } }
-.brand svg { width: 40px; height: 40px; animation: spin 24s linear infinite; }
+.brand svg { width: 56px; height: 56px; animation: spin 24s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .brand svg { animation: none; } }
 h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
