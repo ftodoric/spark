@@ -37,8 +37,6 @@ Add this line to your global `AGENTS.md`:
 
 ## Files
 
-Static files, served as-is (no build step).
-
 | File | What it is |
 | --- | --- |
 | `start.md` | Entry point, served at `https://spark.ftod.dev/`. Agents fetch it with `curl -fsSL` and follow it. |
