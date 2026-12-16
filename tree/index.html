@@ -44,6 +44,15 @@ body {
 }
 a { color: inherit; text-decoration-style: dashed; text-underline-offset: 3px; text-decoration-color: var(--orange); }
 code { font: 500 0.88em "Geist Mono", ui-monospace, monospace; }
+:is(li, dd, p) code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--c, var(--mute)) 10%, var(--bg));
+  border: 1px solid color-mix(in oklab, var(--c, var(--mute)) 22%, var(--line));
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 h1, h2, h3, h4 { margin: 0; font-family: "Space Grotesk", "Space Grotesk Fallback", sans-serif; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
 h1, h2 { font-family: Unbounded, "Unbounded Fallback", sans-serif; }
 h1 { font-weight: 700; letter-spacing: -0.03em; }
@@ -81,8 +90,18 @@ h2 { font-weight: 500; letter-spacing: -0.02em; }
 }
 .toc.on a { opacity: 1; transform: none; transition-delay: calc(var(--i) * 70ms), calc(var(--i) * 70ms), 0s, 0s; }
 .toc a:hover { color: var(--ink); }
-.toc a.here { color: var(--ink); border-left-color: var(--orange); }
-@media (prefers-reduced-motion: reduce) { .toc, .toc a { transition: none; } .toc.on a { transition: none; } }
+.toc a.here { color: var(--ink); }
+.toc::after {
+  content: "";
+  position: absolute; left: 0; top: 0;
+  width: 2px; height: var(--h, 0);
+  background: var(--orange);
+  transform: translateY(var(--y, 0));
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.3, 0, 0, 1), height 0.35s cubic-bezier(0.3, 0, 0, 1), opacity 0.2s;
+}
+.toc.on.has-here::after { opacity: 1; transition-delay: 0s, 0s, 0.25s; }
+@media (prefers-reduced-motion: reduce) { .toc, .toc a, .toc::after { transition: none; } .toc.on a, .toc.on.has-here::after { transition: none; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 #tree, #rules, #stacks { scroll-margin-top: 32px; }
 .brand.ready { transition: transform 0.25s cubic-bezier(0.3, 0, 0, 1); }
@@ -251,14 +270,55 @@ h2 { font-size: clamp(28px, 4vw, 40px); max-width: 22ch; }
 .base {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overflow: hidden;
+  gap: 16px;
+  counter-reset: rule;
 }
-.base > div { background: var(--bg); padding: 20px 22px; }
-.base h3, .stack h3 { font-size: 17px; margin-bottom: 8px; }
+.base > div {
+  counter-increment: rule;
+  position: relative;
+  padding: 22px 24px 24px;
+  border: 1px solid color-mix(in oklab, var(--c) 18%, var(--line));
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--c) 5%, color-mix(in oklab, var(--panel) 50%, var(--bg)));
+  transition: border-color 0.2s;
+}
+.base > div::after {
+  content: counter(rule, decimal-leading-zero);
+  position: absolute; right: 22px; top: 22px;
+  font: 500 12px/1 "Geist Mono", ui-monospace, monospace;
+  color: var(--mute);
+  opacity: 0.7;
+}
+.base > div:hover { border-color: color-mix(in oklab, var(--c) 40%, var(--line)); }
+.base h3 { display: flex; align-items: center; gap: 12px; font-size: 17px; margin-bottom: 14px; padding-right: 32px; }
+.base .ico {
+  flex: none;
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  color: var(--c);
+  background: color-mix(in oklab, var(--c) 12%, var(--bg));
+  border: 1px solid color-mix(in oklab, var(--c) 28%, var(--line));
+}
+.base .ico svg { width: 16px; height: 16px; fill: currentColor; }
+.base .ico svg.line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.base a { text-decoration-color: color-mix(in oklab, var(--c) 60%, transparent); }
+.r-ts { --c: var(--ts); }
+.r-biome { --c: light-dark(#2563eb, #60a5fa); }
+.r-name { --c: light-dark(#d97706, #fbbf24); }
+.r-fsd { --c: light-dark(#7c3aed, #a78bfa); }
+.r-tw { --c: light-dark(#0891b2, #22d3ee); }
+.r-pnpm { --c: light-dark(#ea7c0c, #f69220); }
+.base ul { list-style: none; padding: 0; display: grid; gap: 6px; }
+.base li { position: relative; margin: 0; padding-left: 18px; line-height: 1.5; }
+.base li::before {
+  content: "";
+  position: absolute; left: 1px; top: 0.7em;
+  width: 7px; height: 1.5px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--c, var(--orange)) 70%, var(--mute));
+}
+.stack h3 { font-size: 17px; margin-bottom: 8px; }
 ul { margin: 0; padding-left: 18px; }
 li { margin: 4px 0; }
 li::marker { color: var(--mute); }
@@ -386,60 +446,60 @@ li::marker { color: var(--mute); }
 <section class="rules" id="rules">
   <div class="wrap">
     <h2>Rules depend only on the stack</h2>
-    <p class="lede">Every stack starts from the same base. Each stack guide adds only what its framework needs: where routes live, and which rules it has to relax.</p>
+    <p class="lede">Every stack starts from the same base. Each stack guide adds only what its framework needs, like where routes live and which rules it has to relax.</p>
 
     <div class="base">
-      <div>
-        <h3><a href="https://www.typescriptlang.org" target="_blank" rel="noopener">TypeScript</a></h3>
+      <div class="r-ts">
+        <h3><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></svg></span><a href="https://www.typescriptlang.org" target="_blank" rel="noopener">TypeScript</a></h3>
         <ul>
           <li><code>strict</code>, <code>noUncheckedIndexedAccess</code></li>
           <li><code>noImplicitOverride</code>, <code>noFallthroughCasesInSwitch</code></li>
           <li><code>@/*</code> alias to <code>./src/*</code></li>
         </ul>
       </div>
-      <div>
-        <h3><a href="https://biomejs.dev" target="_blank" rel="noopener">Biome</a></h3>
+      <div class="r-biome">
+        <h3><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.608-5.346 9.259a12.069 12.069 0 0 1 6.326-.219l1.807.426-1.7 7.208-1.809-.427c-2.224-.524-4.361.644-5.264 2.507l-1.672-.809c1.276-2.636 4.284-4.232 7.364-3.505l.847-3.592A10.211 10.211 0 0 0 0 22.392h24L12 1.608Z"/></svg></span><a href="https://biomejs.dev" target="_blank" rel="noopener">Biome</a></h3>
         <ul>
-          <li>Replaces <a href="https://eslint.org" target="_blank" rel="noopener">ESLint</a> and <a href="https://prettier.io" target="_blank" rel="noopener">Prettier</a></li>
+          <li>replaces <a href="https://eslint.org" target="_blank" rel="noopener">ESLint</a> and <a href="https://prettier.io" target="_blank" rel="noopener">Prettier</a></li>
           <li>2 spaces, line width 100, sorted imports</li>
-          <li>No <code>any</code>, no barrels outside <code>index.ts</code></li>
-          <li>No default exports, <code>framer-motion</code> blocked</li>
+          <li>no <code>any</code>, no barrels outside <code>index.ts</code></li>
+          <li>no default exports, <code>framer-motion</code> blocked</li>
         </ul>
       </div>
-      <div>
-        <h3>Naming</h3>
+      <div class="r-name">
+        <h3><span class="ico"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span>Naming</h3>
         <ul>
-          <li>Kebab-case, ASCII-only file and folder names</li>
-          <li>A file is named after its main export</li>
-          <li>Booleans start with <code>is</code>, <code>has</code> or <code>should</code></li>
+          <li>kebab-case, ASCII-only file and folder names</li>
+          <li>a file is named after its main export</li>
+          <li>booleans start with <code>is</code>, <code>has</code> or <code>should</code></li>
           <li>SCREAMING_SNAKE_CASE only for fixed primitives</li>
-          <li>Comments explain why, never what</li>
+          <li>comments explain why, never what</li>
         </ul>
       </div>
-      <div>
-        <h3><a href="https://feature-sliced.design" target="_blank" rel="noopener">Feature-Sliced Design</a></h3>
+      <div class="r-fsd">
+        <h3><span class="ico"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></span><a href="https://feature-sliced.design" target="_blank" rel="noopener">Feature-Sliced Design</a></h3>
         <ul>
           <li><code>widgets</code>, <code>features</code>, <code>entities</code>, <code>shared</code></li>
-          <li>Slices expose their API through <code>index.ts</code></li>
-          <li>Route files stay thin, code lives where it's used</li>
-          <li>Checked by <a href="https://github.com/feature-sliced/steiger" target="_blank" rel="noopener">Steiger</a></li>
+          <li>slices expose their API through <code>index.ts</code></li>
+          <li>route files stay thin, code lives where it's used</li>
+          <li>checked by <a href="https://github.com/feature-sliced/steiger" target="_blank" rel="noopener">Steiger</a></li>
         </ul>
       </div>
-      <div>
-        <h3>Styling and motion</h3>
+      <div class="r-tw">
+        <h3><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/></svg></span>Styling and motion</h3>
         <ul>
           <li><a href="https://tailwindcss.com" target="_blank" rel="noopener">Tailwind v4</a>, CSS-first, tokens in <code>@theme</code></li>
-          <li>No <code>tailwind.config</code> file</li>
+          <li>no <code>tailwind.config</code> file</li>
           <li>CSS for hovers and fades, <a href="https://motion.dev" target="_blank" rel="noopener">motion</a> for the rest</li>
         </ul>
       </div>
-      <div>
-        <h3>Project</h3>
+      <div class="r-pnpm">
+        <h3><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0v7.5h7.5V0zm8.25 0v7.5h7.498V0zm8.25 0v7.5H24V0zM8.25 8.25v7.5h7.498v-7.5zm8.25 0v7.5H24v-7.5zM0 16.5V24h7.5v-7.5zm8.25 0V24h7.498v-7.5zm8.25 0V24H24v-7.5z"/></svg></span>Project</h3>
         <ul>
           <li><a href="https://pnpm.io" target="_blank" rel="noopener">pnpm</a>, official framework CLI</li>
           <li><code>AGENTS.md</code> from <code>rules.md</code>, minimal and concise, only what code and tooling don't show</li>
           <li><code>CLAUDE.md</code> holds only <code>@AGENTS.md</code></li>
-          <li>Lint, typecheck, Steiger and build must pass</li>
+          <li>lint, typecheck, Steiger and build must pass</li>
         </ul>
       </div>
     </div>
@@ -513,6 +573,11 @@ li::marker { color: var(--mute); }
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const here = atEnd ? targets.length - 1 : targets.findLastIndex((t) => t.getBoundingClientRect().top <= innerHeight * 0.3);
     links.forEach((a, i) => a.classList.toggle("here", i === here));
+    toc.classList.toggle("has-here", here >= 0);
+    if (here >= 0) {
+      toc.style.setProperty("--y", `${links[here].offsetTop}px`);
+      toc.style.setProperty("--h", `${links[here].offsetHeight}px`);
+    }
   };
   const queue = () => {
     if (!queued) {
