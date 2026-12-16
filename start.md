@@ -15,17 +15,14 @@ Ask the user, in one message:
 - Does it need SEO or public, crawlable pages?
 - Does it need server code (auth, API routes, server rendering)?
 - Is it mostly behind a login (dashboard, internal tool)?
-- React or Vue, or no preference?
 - Is it a DOM web app? Canvas, React Native or watch apps are out of scope: say so and stop.
 
 ## 2. Pick a stack
 
 | Need | Stack | Guide |
 | --- | --- | --- |
-| SEO, SSR or server code, React | Next.js | `stacks/next.md` |
-| SPA behind a login, tools, dashboards, React | Vite + React | `stacks/vite-react.md` |
-| SPA, tools, dashboards, Vue | Vite + Vue | `stacks/vue.md` |
-| SEO, SSR or server code, Vue | Nuxt | `stacks/nuxt.md` |
+| SEO, SSR or server code | Next.js | `stacks/next.md` |
+| SPA behind a login, tools, dashboards | Vite + React | `stacks/vite-react.md` |
 
 If no row fits, say so and ask what to do. Explain the pick in one or two sentences and wait for the user's OK before scaffolding.
 
