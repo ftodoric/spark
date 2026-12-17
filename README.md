@@ -34,8 +34,5 @@ Add this line to your global `AGENTS.md`:
 - When creating a new frontend app (SPA or SSR), first run `curl -fsSL https://spark.ftod.dev` and follow its instructions. Skip for existing apps.
 ```
 
-## How it decides
-
-<p align="center">
-  <a href="https://spark.ftod.dev/tree"><img alt="See the decision tree" src="https://img.shields.io/badge/see%20the-decision%20tree-F5A623?style=for-the-badge&labelColor=1F1F1F"></a>
-</p>
+> [!TIP]
+> Curious how it picks a stack? See the [decision tree](https://spark.ftod.dev/tree).
