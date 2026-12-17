@@ -103,7 +103,7 @@ h2 { font-weight: 500; letter-spacing: -0.02em; }
 .toc.on.has-here::after { opacity: 1; transition-delay: 0s, 0s, 0.25s; }
 @media (prefers-reduced-motion: reduce) { .toc, .toc a, .toc::after { transition: none; } .toc.on a, .toc.on.has-here::after { transition: none; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-#tree, #rules, #stacks { scroll-margin-top: 32px; }
+#decision, #rules, #stacks { scroll-margin-top: 32px; }
 .brand.ready { transition: transform 0.25s cubic-bezier(0.3, 0, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .brand.ready { transition: none; } }
 .brand svg { width: 56px; height: 56px; overflow: visible; animation: spin 16s linear infinite, glow 6s cubic-bezier(0.37, 0, 0.63, 1) infinite, breathe 6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
@@ -403,7 +403,7 @@ li::marker { color: var(--mute); }
       </svg>
     </a>
     <nav class="toc" aria-label="Sections">
-      <a href="#tree" style="--i: 0">Decision tree</a>
+      <a href="#decision" style="--i: 0">Decision tree</a>
       <a href="#rules" style="--i: 1">Shared rules</a>
       <a href="#stacks" style="--i: 2">Per stack</a>
     </nav>
@@ -412,7 +412,7 @@ li::marker { color: var(--mute); }
   </div>
 </section>
 
-<main class="wrap" id="tree">
+<main class="wrap" id="decision">
   <ol class="tree">
     <li class="step s-guide">
       <span class="mark n" role="img" aria-label="no"></span>
