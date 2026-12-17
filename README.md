@@ -26,7 +26,7 @@
   <a href="https://astro.build"><img alt="Astro" src="https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white"></a>
 </p>
 
-## Use
+---
 
 Add this line to your global `AGENTS.md`:
 
