@@ -106,11 +106,10 @@ h2 { font-weight: 500; letter-spacing: -0.02em; }
 #decision, #rules, #stacks { scroll-margin-top: 32px; }
 .brand.ready { transition: transform 0.25s cubic-bezier(0.3, 0, 0, 1); }
 @media (prefers-reduced-motion: reduce) { .brand.ready { transition: none; } }
-.brand svg { width: 56px; height: 56px; overflow: visible; animation: spin 16s linear infinite, glow 6s cubic-bezier(0.37, 0, 0.63, 1) infinite, breathe 6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
+.brand svg { width: 56px; height: 56px; overflow: visible; rotate: var(--turn, 0deg); animation: glow 6s cubic-bezier(0.37, 0, 0.63, 1) infinite, breathe 6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 .brand path { animation: flare 6s linear infinite; }
 .brand path:nth-of-type(2) { animation-delay: -4s; }
 .brand path:nth-of-type(3) { animation-delay: -2s; }
-@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes glow {
   0%, 100% { filter: drop-shadow(0 0 2px rgb(255 122 31 / 0.25)); }
   50% { filter: drop-shadow(0 0 8px rgb(255 122 31 / 0.6)); }
@@ -123,7 +122,7 @@ h2 { font-weight: 500; letter-spacing: -0.02em; }
   0%, 100% { filter: brightness(0.88); opacity: 0.7; }
   50% { filter: brightness(1.2); opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .brand svg, .brand path { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .brand svg, .brand path { animation: none; } .brand svg { rotate: none; } }
 h1 { font-size: clamp(36px, 6vw, 60px); max-width: 14ch; }
 .grad { background: linear-gradient(100deg, var(--red), var(--orange) 50%, var(--yellow)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lede {
@@ -602,6 +601,7 @@ li::marker { color: var(--mute); }
     brand.classList.toggle("flow", !hasRoom);
     brand.style.setProperty("--x", `${stuck ? END : r.left}px`);
     brand.style.setProperty("--y", `${stuck ? END : r.top + scrollY}px`);
+    brand.style.setProperty("--turn", `${scrollY / 4}deg`);
     toc.classList.toggle("on", stuck && r.left >= END + toc.offsetWidth + 24);
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const here = atEnd ? targets.length - 1 : targets.findLastIndex((t) => t.getBoundingClientRect().top <= innerHeight * 0.3);
