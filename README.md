@@ -34,10 +34,4 @@ Add this line to your global `AGENTS.md`:
 - When creating a new frontend app (SPA or SSR), first run `curl -fsSL https://spark.ftod.dev` and follow its instructions. Skip for existing apps.
 ```
 
-## Files
-
-| File | What it is |
-| --- | --- |
-| `start.md` | Entry point, served at `https://spark.ftod.dev/`. Agents fetch it with `curl -fsSL` and follow it. |
-| `rules.md` | Copied into each new project as `AGENTS.md`. |
-| `stacks/` | Per-framework setup notes. |
+How it picks a stack: [spark.ftod.dev/tree](https://spark.ftod.dev/tree).
